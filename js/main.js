@@ -1,6 +1,7 @@
 // Camera -> worker (hand + arm) -> relief map -> material shader.
 const MATERIALS = [['1_glass', 'Glass'], ['2_silk', 'Silk'], ['3_bismuth', 'Bismuth'],
   ['4_silicon', 'Silicon'], ['5_ice', 'Ice'], ['6_fire', 'Fire']];
+const VERSION = new URL(import.meta.url).search; // the ?v= from index.html, reused for the worker and shaders
 const $ = (id) => document.getElementById(id);
 const canvas = $('view'), video = $('cam');
 const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
@@ -63,7 +64,7 @@ function mip(o) { gl.bindTexture(gl.TEXTURE_2D, o.t); gl.generateMipmap(gl.TEXTU
 async function setupGL() {
   if (!gl) throw new Error('Your browser does not support WebGL2.');
   if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('Your graphics card does not support this effect.');
-  const get = async (f) => { const r = await fetch('shaders/' + f); if (!r.ok) throw new Error('Missing shaders/' + f); return r.text(); };
+  const get = async (f) => { const r = await fetch('shaders/' + f + VERSION); if (!r.ok) throw new Error('Missing shaders/' + f); return r.text(); };
   const [vs, common, ...rest] = await Promise.all(['quad.vert', 'common.glsl', 'refine.frag', 'blur.frag', 'geometry.frag', 'plate.frag', 'background.frag',
     ...MATERIALS.map((m) => 'materials/' + m[0] + '.glsl')].map(get));
   ['refine', 'blur', 'geometry', 'plate', 'background'].forEach((n, i) => { prog[n] = link(vs, rest[i], n); });
@@ -187,7 +188,7 @@ async function start() {
     say('Preparing materials…'); if (!prog.refine) await setupGL();
     say('Loading the hand detector (about 40 MB the first time)…');
     await new Promise((ok, no) => {
-      worker = new Worker(new URL('worker.js', import.meta.url), { type: 'module' });
+      worker = new Worker(new URL('worker.js' + VERSION, import.meta.url), { type: 'module' });
       worker.onerror = (e) => no(new Error(e.message || 'The detector could not start.'));
       worker.onmessage = ({ data }) => {
         if (data.type === 'ready') ok();
