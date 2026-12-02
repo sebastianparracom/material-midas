@@ -1,61 +1,63 @@
 # Material Midas
 
-**Pruébalo: https://sebastianparracom.github.io/material-midas/**
+**Try it: https://sebastianparracom.github.io/material-midas/**
 
-Tu mano y tu brazo cambian de material en vivo, frente a la cámara. Corre en el navegador, sin claves. El video no sale de tu equipo.
+Your hand and bare arm change material live, in front of your webcam. It runs in the browser, with no API keys. The video never leaves your device.
 
-## Abrirlo
+## Run it locally
 
 ```bash
 python3 -m http.server 8137
 ```
 
-Abre http://localhost:8137 y pulsa **Activar cámara**.
+Open http://localhost:8137 and click **Turn on camera**.
 
-## Controles
+## Controls
 
-| Tecla | Qué hace |
+| Key | What it does |
 |---|---|
-| `1` a `6` | Vidrio, seda, bismuto, silicio/OLED, hielo, fuego |
-| Cursor | Mueve la luz |
-| `S` | Compara: mitad real, mitad material |
-| `R` | Graba un video de la pantalla |
-| `H` | Oculta los botones |
+| `1` to `6` | Glass, silk, bismuth, silicon/OLED, ice, fire |
+| Cursor | Moves the light |
+| `S` | Compare: half real, half material |
+| `R` | Records a video of the screen |
+| `H` | Hides the buttons |
 
-## Para que se vea bien
+## For the best result
 
-- Lleva el brazo descubierto: una manga larga cuenta como ropa y no cambia.
-- Al empezar, deja la mano fuera de cámara dos segundos. Así la página aprende tu fondo, y el vidrio y el hielo se ven transparentes.
-- Usa buena luz y un fondo de color distinto a tu piel.
+- Keep your arm bare. A long sleeve counts as clothing and does not change.
+- At the start, keep your hand out of view for two seconds. The page learns your background, so glass and ice look see-through.
+- Use good light and a background that does not match your skin color.
 
-## Cómo funciona
+## How it works
 
-1. `js/worker.js` busca la mano (21 puntos) y la piel con MediaPipe. Limita cada dedo a su ancho y sigue el brazo desde la muñeca, para no tomar la cara.
-2. `shaders/refine.frag` ajusta el borde y `shaders/geometry.frag` crea la forma 3D.
-3. `shaders/plate.frag` recuerda el fondo que tapa la mano.
-4. `shaders/materials/` dibuja el material elegido.
+1. `js/worker.js` finds the hand (21 points) and the skin with MediaPipe. It limits each finger to its own width and follows the arm from the wrist, so it does not take your face.
+2. `shaders/refine.frag` sharpens the edge, and `shaders/geometry.frag` builds the 3D shape.
+3. `shaders/plate.frag` remembers the background behind the hand.
+4. `shaders/materials/` draws the chosen material.
 
-## De dónde sale cada material
+## Where each material comes from
 
-| Material | Estudio de glsl-studies |
+| Material | Study in [glsl-studies](https://github.com/gokayfem/glsl-studies) |
 |---|---|
-| Vidrio | `ceramics/06` |
-| Seda | `textiles/06` + `fibres/03` |
-| Bismuto | `minerals/13` |
-| Silicio/OLED | `electronics/04` + `electronics/01` |
-| Hielo | `ice/03` + `ceramics/07` |
-| Fuego | `thermal/06` + `thermal/05` |
+| Glass | `ceramics/06` |
+| Silk | `textiles/06` + `fibres/03` |
+| Bismuth | `minerals/13` |
+| Silicon/OLED | `electronics/04` + `electronics/01` |
+| Ice | `ice/03` + `ceramics/07` |
+| Fire | `thermal/06` + `thermal/05` |
 
-Los estudios son escenas completas, así que adapté sus fórmulas a la mano; no son copias exactas.
+The studies are full scenes, so their formulas were adapted to a hand. They are not exact copies.
 
-## Medido
+## Measured
 
-Chrome, Apple M2 Pro, 1280×720, con un video como cámara: 60 imágenes por segundo y la mano se actualiza de 25 a 29 veces por segundo. Sin errores y sin llamadas a otros servidores.
+Chrome on an Apple M2 Pro, 1280×720, with a video file as the webcam: 60 frames per second. The hand updated 25 to 29 times per second locally, and 18 to 30 on the public site. There were no errors and no calls to other servers.
 
-Para repetir la prueba: `scripts/verify.py VIDEO.mjpeg` (necesita Python con Playwright y Chrome).
+Not tested yet: a real phone.
 
-## Publicarlo
+To repeat the test, run `scripts/verify.py VIDEO.mjpeg` (needs Python with Playwright, and Chrome).
 
-Son archivos estáticos: sirve cualquier hosting con https. La cámara no funciona sin https.
+## Publish it
 
-Créditos y licencias: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+These are static files, so any host with https works. Browsers block the camera without https, except on localhost.
+
+Credits and licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

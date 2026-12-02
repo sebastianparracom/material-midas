@@ -18,7 +18,7 @@ async function init() {
       return Cls.createFromOptions(fs, {
         baseOptions: { modelAssetPath: base + 'models/' + file, delegate }, runningMode: 'VIDEO', ...extra });
     };
-    return go('GPU').catch((err) => { console.warn('GPU no disponible, uso CPU:', err); return go('CPU'); });
+    return go('GPU').catch((err) => { console.warn('GPU not available, using CPU:', err); return go('CPU'); });
   };
   hands = await open(HandLandmarker, 'hand_landmarker.task', { numHands: 2,
     minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });

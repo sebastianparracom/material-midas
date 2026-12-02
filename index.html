@@ -1,28 +1,28 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Material Midas</title>
-<meta name="description" content="Tu mano en 6 materiales, en vivo. El video no sale de tu equipo.">
+<meta name="description" content="Your hand in 6 materials, live. The video never leaves your device.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<canvas id="view" aria-label="Cámara con tu mano convertida en material"></canvas>
+<canvas id="view" aria-label="Camera view with your hand turned into a material"></canvas>
 <video id="cam" playsinline muted hidden></video>
 <section id="start">
   <h1>Material Midas</h1>
-  <p>Muestra la mano o el brazo descubierto a la cámara y cambia de qué está hecho.</p>
-  <button id="go" type="button">Activar cámara</button>
-  <p id="status" role="status">El video no sale de tu equipo.</p>
+  <p>Show your hand or bare arm to the camera and change what it is made of.</p>
+  <button id="go" type="button">Turn on camera</button>
+  <p id="status" role="status">The video never leaves your device.</p>
 </section>
-<p id="hint" hidden>Muestra tu mano</p>
-<nav id="bar" hidden aria-label="Materiales"></nav>
+<p id="hint" hidden>Show your hand</p>
+<nav id="bar" hidden aria-label="Materials"></nav>
 <div id="tools" hidden>
-  <button type="button" data-do="split" title="Comparar (S)">Comparar</button>
-  <button type="button" data-do="record" title="Grabar (R)">Grabar</button>
-  <button type="button" data-do="hide" title="Ocultar controles (H)">Ocultar</button>
+  <button type="button" data-do="split" title="Compare (S)">Compare</button>
+  <button type="button" data-do="record" title="Record (R)">Record</button>
+  <button type="button" data-do="hide" title="Hide controls (H)">Hide</button>
   <span id="fps"></span>
 </div>
 <script type="module" src="js/main.js"></script>

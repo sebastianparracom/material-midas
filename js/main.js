@@ -1,6 +1,6 @@
 // Camera -> worker (hand + arm) -> relief map -> material shader.
-const MATERIALS = [['1_glass', 'Vidrio'], ['2_silk', 'Seda'], ['3_bismuth', 'Bismuto'],
-  ['4_silicon', 'Silicio'], ['5_ice', 'Hielo'], ['6_fire', 'Fuego']];
+const MATERIALS = [['1_glass', 'Glass'], ['2_silk', 'Silk'], ['3_bismuth', 'Bismuth'],
+  ['4_silicon', 'Silicon'], ['5_ice', 'Ice'], ['6_fire', 'Fire']];
 const $ = (id) => document.getElementById(id);
 const canvas = $('view'), video = $('cam');
 const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
@@ -43,7 +43,7 @@ function tex(w, h, kind = 'rgba8', mips = false) {
 function target(w, h, kind, mips) {
   const o = tex(w, h, kind, mips); o.fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, o.fb);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, o.t, 0);
-  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('Tu navegador no admite este tipo de imagen.');
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('Your browser does not support this image type.');
   return o;
 }
 function draw(pr, dst, set, samplers) {
@@ -61,9 +61,9 @@ function cover() { const a = canvas.width / canvas.height; return a > aspect ? [
 function mip(o) { gl.bindTexture(gl.TEXTURE_2D, o.t); gl.generateMipmap(gl.TEXTURE_2D); }
 
 async function setupGL() {
-  if (!gl) throw new Error('Tu navegador no admite WebGL2.');
-  if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('Tu tarjeta gráfica no admite este efecto.');
-  const get = async (f) => { const r = await fetch('shaders/' + f); if (!r.ok) throw new Error('Falta shaders/' + f); return r.text(); };
+  if (!gl) throw new Error('Your browser does not support WebGL2.');
+  if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('Your graphics card does not support this effect.');
+  const get = async (f) => { const r = await fetch('shaders/' + f); if (!r.ok) throw new Error('Missing shaders/' + f); return r.text(); };
   const [vs, common, ...rest] = await Promise.all(['quad.vert', 'common.glsl', 'refine.frag', 'blur.frag', 'geometry.frag', 'plate.frag', 'background.frag',
     ...MATERIALS.map((m) => 'materials/' + m[0] + '.glsl')].map(get));
   ['refine', 'blur', 'geometry', 'plate', 'background'].forEach((n, i) => { prog[n] = link(vs, rest[i], n); });
@@ -161,15 +161,15 @@ let rec = null;
 function record(btn) {
   if (rec) { rec.stop(); return; }
   const type = ['video/mp4;codecs=avc1.640028', 'video/webm;codecs=vp9', 'video/webm'].find((x) => window.MediaRecorder && MediaRecorder.isTypeSupported(x));
-  if (!type) { $('fps').textContent = 'Este navegador no graba'; return; }
+  if (!type) { $('fps').textContent = 'This browser cannot record'; return; }
   const parts = []; rec = new MediaRecorder(canvas.captureStream(60), { mimeType: type, videoBitsPerSecond: 16e6 });
   rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
   rec.onstop = () => {
     const a = document.createElement('a'), url = URL.createObjectURL(new Blob(parts, { type }));
     a.href = url; a.download = 'material-midas.' + (type.includes('mp4') ? 'mp4' : 'webm'); a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 5000); rec = null; btn.classList.remove('on'); btn.textContent = 'Grabar';
+    setTimeout(() => URL.revokeObjectURL(url), 5000); rec = null; btn.classList.remove('on'); btn.textContent = 'Record';
   };
-  rec.start(500); btn.classList.add('on'); btn.textContent = 'Parar';
+  rec.start(500); btn.classList.add('on'); btn.textContent = 'Stop';
 }
 function act(what) {
   if (what === 'split') state.split ^= 1;
@@ -180,15 +180,15 @@ function act(what) {
 async function start() {
   const btn = $('go'); btn.disabled = true;
   try {
-    if (!navigator.mediaDevices) throw new Error('La cámara necesita https o localhost.');
-    say('Pidiendo permiso para la cámara…');
+    if (!navigator.mediaDevices) throw new Error('The camera needs https or localhost.');
+    say('Asking for camera permission…');
     video.srcObject = await navigator.mediaDevices.getUserMedia({ audio: false, video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 }, facingMode: 'user' } });
     await video.play();
-    say('Preparando materiales…'); if (!prog.refine) await setupGL();
-    say('Cargando el detector de manos (unos 40 MB, solo la primera vez)…');
+    say('Preparing materials…'); if (!prog.refine) await setupGL();
+    say('Loading the hand detector (about 40 MB the first time)…');
     await new Promise((ok, no) => {
       worker = new Worker(new URL('worker.js', import.meta.url), { type: 'module' });
-      worker.onerror = (e) => no(new Error(e.message || 'No se pudo abrir el detector.'));
+      worker.onerror = (e) => no(new Error(e.message || 'The detector could not start.'));
       worker.onmessage = ({ data }) => {
         if (data.type === 'ready') ok();
         else if (data.type === 'result') { busy = false; send(); ingest(data); }
@@ -200,8 +200,8 @@ async function start() {
     pump(); requestAnimationFrame(render);
   } catch (e) {
     btn.disabled = false;
-    const m = { NotAllowedError: 'No diste permiso para usar la cámara. Actívalo en el navegador y prueba otra vez.', NotFoundError: 'No encontré ninguna cámara.', NotReadableError: 'Otra app está usando la cámara.' };
-    say(m[e.name] || 'No se pudo empezar: ' + e.message); state.error = e.message;
+    const m = { NotAllowedError: 'Camera permission was denied. Allow it in your browser and try again.', NotFoundError: 'No camera was found.', NotReadableError: 'Another app is using the camera.' };
+    say(m[e.name] || 'Could not start: ' + e.message); state.error = e.message;
     if (video.srcObject) video.srcObject.getTracks().forEach((k) => k.stop());
   }
 }
@@ -217,5 +217,5 @@ addEventListener('keydown', (e) => {
   const k = { s: 'split', r: 'record', h: 'hide' }[e.key.toLowerCase()]; if (k && state.ready) act(k);
 });
 addEventListener('pointermove', (e) => { const c = cover(); state.light = [0.5 + (e.clientX / innerWidth - 0.5) * c[0], 0.5 + (e.clientY / innerHeight - 0.5) * c[1]]; });
-setInterval(() => { if (state.ready) { $('fps').textContent = `${state.frames} fps · ${det.length} mano/s`; state.fps = state.frames; state.det = det.length; state.frames = 0; } }, 1000);
+setInterval(() => { if (state.ready) { $('fps').textContent = `${state.frames} fps · ${det.length} hand/s`; state.fps = state.frames; state.det = det.length; state.frames = 0; } }, 1000);
 window.__MIDAS__ = { state, pick, setLight: (x, y) => { state.light = [x, y]; } };

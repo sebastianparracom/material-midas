@@ -1,16 +1,16 @@
-# Créditos y licencias
+# Credits and licenses
 
-## MediaPipe Tasks Vision 1.2.3 y sus modelos (Google)
+## MediaPipe Tasks Vision 1.2.3 and its models (Google)
 `vendor/mediapipe/`, `models/hand_landmarker.task`, `models/selfie_multiclass_256x256.tflite`.
-El paquete npm indica licencia Apache 2.0. Texto completo: [LICENSE-APACHE-2.0.txt](LICENSE-APACHE-2.0.txt).
-Las fichas de los dos modelos también indican Apache 2.0:
+The npm package states the Apache 2.0 license. Full text: [LICENSE-APACHE-2.0.txt](LICENSE-APACHE-2.0.txt).
+The cards for both models also state Apache 2.0:
 - https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full
 - https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Multiclass
 
-Los archivos se usan sin cambios.
+The files are used unchanged.
 
 ## glsl-studies (Gökay Aydoğan)
-https://github.com/gokayfem/glsl-studies. Las fórmulas de `shaders/materials/` y parte de `shaders/common.glsl` están adaptadas de ahí.
+https://github.com/gokayfem/glsl-studies. The formulas in `shaders/materials/` and part of `shaders/common.glsl` are adapted from it.
 
 MIT License
 
@@ -34,6 +34,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## Funciones incluidas a través de glsl-studies
-- Hash without Sine, Copyright (c) 2014 David Hoskins, licencia MIT (mismo texto de arriba).
-- Curva de color ACES de Krzysztof Narkowicz (CC0 o MIT, según glsl-studies).
+## Functions included through glsl-studies
+- Hash without Sine, Copyright (c) 2014 David Hoskins, MIT license (same text as above).
+- ACES color curve by Krzysztof Narkowicz (CC0 or MIT, according to glsl-studies).
