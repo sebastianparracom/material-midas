@@ -12,7 +12,11 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #start p{max-width:34ch;font-size:18px}
 #start #status{font-size:14px;color:var(--dim);min-height:1.5em;max-width:52ch}
 #go{border:0;border-radius:4px;background:var(--gold);color:#17130a;font-weight:600;padding:14px 22px}
-#go:disabled{opacity:.6;cursor:progress}
+#loader{display:flex;align-items:center;gap:14px;min-height:50px;font-size:18px}
+#loader span{width:32px;height:32px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:spin .9s linear infinite;will-change:transform}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){#loader span{animation:pulse 1.6s ease-in-out infinite}}
+@keyframes pulse{50%{opacity:.3}}
 #hint{position:fixed;left:50%;top:22px;transform:translateX(-50%);background:var(--panel);padding:8px 16px;border-radius:4px}
 #bar{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;
   background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:6px;overflow:auto;max-width:calc(100vw - 24px)}

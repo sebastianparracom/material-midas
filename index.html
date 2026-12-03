@@ -6,7 +6,7 @@
 <title>Material Midas</title>
 <meta name="description" content="Your hand in 6 materials, live. The video never leaves your device.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 <canvas id="view" aria-label="Camera view with your hand turned into a material"></canvas>
@@ -15,6 +15,7 @@
   <h1>Material Midas</h1>
   <p>Show your hand or bare arm to the camera and change what it is made of.</p>
   <button id="go" type="button">Turn on camera</button>
+  <div id="loader" role="status" hidden><span></span>Loading</div>
   <p id="status" role="status">The video never leaves your device.</p>
 </section>
 <p id="hint" hidden>Show your hand</p>
@@ -26,6 +27,6 @@
   <span id="fps"></span>
 </div>
 <!-- Raise v on every publish, so browsers do not mix old and new files. -->
-<script type="module" src="js/main.js?v=2"></script>
+<script type="module" src="js/main.js?v=3"></script>
 </body>
 </html>

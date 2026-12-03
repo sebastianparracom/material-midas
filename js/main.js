@@ -157,6 +157,7 @@ function send() {
 function pick(i) { if (i === state.mat || i < 0 || i >= MATERIALS.length) return; state.prev = state.mat; state.mat = i; state.sweep = SWEEP_FROM; paint(); }
 function paint() { [...$('bar').children].forEach((b, i) => b.setAttribute('aria-pressed', i === state.mat)); }
 function say(t) { $('status').textContent = t; }
+function loading(on) { $('loader').hidden = !on; $('go').hidden = $('status').hidden = on; }
 
 let rec = null;
 function record(btn) {
@@ -179,14 +180,12 @@ function act(what) {
 }
 
 async function start() {
-  const btn = $('go'); btn.disabled = true;
+  loading(true);
   try {
     if (!navigator.mediaDevices) throw new Error('The camera needs https or localhost.');
-    say('Asking for camera permission…');
     video.srcObject = await navigator.mediaDevices.getUserMedia({ audio: false, video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 }, facingMode: 'user' } });
     await video.play();
-    say('Preparing materials…'); if (!prog.refine) await setupGL();
-    say('Loading the hand detector (about 40 MB the first time)…');
+    if (!prog.refine) await setupGL();
     await new Promise((ok, no) => {
       worker = new Worker(new URL('worker.js' + VERSION, import.meta.url), { type: 'module' });
       worker.onerror = (e) => no(new Error(e.message || 'The detector could not start.'));
@@ -200,7 +199,7 @@ async function start() {
     state.ready = true; $('start').hidden = true; $('bar').hidden = $('tools').hidden = false;
     pump(); requestAnimationFrame(render);
   } catch (e) {
-    btn.disabled = false;
+    loading(false);
     const m = { NotAllowedError: 'Camera permission was denied. Allow it in your browser and try again.', NotFoundError: 'No camera was found.', NotReadableError: 'Another app is using the camera.' };
     say(m[e.name] || 'Could not start: ' + e.message); state.error = e.message;
     if (video.srcObject) video.srcObject.getTracks().forEach((k) => k.stop());
